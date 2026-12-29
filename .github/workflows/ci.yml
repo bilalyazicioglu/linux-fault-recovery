@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: gcc,   cc: gcc,   sanitize: "" }
+          - { name: clang, cc: clang, sanitize: "" }
+          - { name: asan,  cc: gcc,   sanitize: "address,undefined" }
+          - { name: tsan,  cc: gcc,   sanitize: "thread" }
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v7
+      # ThreadSanitizer cannot map its shadow memory with the default setting
+      - if: matrix.sanitize == 'thread'
+        run: sudo sysctl vm.mmap_rnd_bits=28
+      - run: make CC=${{ matrix.cc }} CFLAGS="-O2 -g -Werror" SANITIZE=${{ matrix.sanitize }}
+      - run: make test
