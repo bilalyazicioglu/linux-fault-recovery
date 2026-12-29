@@ -165,4 +165,4 @@ Contributors:
 - Bora Ceylan
 - Ramazan Yusuf Uçak
 
-No license has been chosen yet.
+Released under the [MIT License](LICENSE).
