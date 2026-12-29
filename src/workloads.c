@@ -140,9 +140,10 @@ static int scores_step(struct task_state *s)
 
 static void scores_result(const struct task_state *s, char *buf, size_t size)
 {
-    snprintf(buf, size, "sum=%llu, best=%d (%s)",
-             (unsigned long long)s->u.scores.sum,
-             s->u.scores.best, s->u.scores.best_id);
+    /* Bounded: a restored state may lack a terminator */
+    snprintf(buf, size, "sum=%llu, best=%d (%.*s)",
+             (unsigned long long)s->u.scores.sum, s->u.scores.best,
+             (int)sizeof s->u.scores.best_id, s->u.scores.best_id);
 }
 
 /* ---------- workload table ---------- */
@@ -169,7 +170,7 @@ void state_describe(const void *state, char *buf, size_t size)
 
     if (w)
         w->result(s, result, sizeof result);
-    snprintf(buf, size, "%-6s step %4llu/%llu  %s", s->task,
-             (unsigned long long)s->step, (unsigned long long)s->total_steps,
-             result);
+    snprintf(buf, size, "%-6.*s step %4llu/%llu  %s", (int)sizeof s->task,
+             s->task, (unsigned long long)s->step,
+             (unsigned long long)s->total_steps, result);
 }
